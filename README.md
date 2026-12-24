@@ -192,3 +192,16 @@ Vela is free and open source. If it saves you time, you can help keep it going:
 ## License
 
 [MIT](LICENSE). Created and maintained by [Juan Denis](https://github.com/jhd3197).
+
+## Discover services and preview text
+
+After connecting, call `const { version, services } = await Vela.system.info()`.
+For example, check both `services['surfaces.open']?.granted` and
+`services['surfaces.open']?.available` before offering an action. The host
+still checks the request. Version 0 means the host supplies no descriptor.
+On a server with an older SDK, use `Vela.context.capabilities` as a hint.
+
+Pass a file from a user-operated file input to `await Vela.files.readText(file)`.
+An absent selection returns null. Invalid UTF-8, NUL bytes and files over
+100000 bytes are refused. Preview the returned string as text before saving.
+This helper reads locally and sends nothing to the host.

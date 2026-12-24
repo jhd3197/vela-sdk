@@ -4,6 +4,9 @@
 
 ### Added
 
+- Added service discovery with an older-host fallback and local, size-limited
+  text decoding for files selected in the browser.
+
 - **`Vela.surfaces.open({ source, title? })`.** An app with the `surfaces`
   capability can open a desktop window that draws a surface document fetched
   through its own `http` connection. The app supplies only a
