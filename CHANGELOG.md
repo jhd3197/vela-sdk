@@ -4,6 +4,14 @@
 
 ### Added
 
+- **`Vela.tabs.publish(tabs, options)`.** An app can hand its own tabs to the bar
+  of the window it is in, which leaves one bar there instead of two. It sends up
+  to eight names with an optional icon each, which one is showing, a few words of
+  status and at most one button, and is told which was pressed through
+  `onSelect` and `onAction`. The answer says whether the host shows them; until
+  it does, and on a host without this, the app keeps drawing its own. Nothing has
+  to be granted.
+
 - Added service discovery with an older-host fallback and local, size-limited
   text decoding for files selected in the browser.
 

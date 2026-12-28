@@ -46,6 +46,30 @@ host validates it against the app's `http` connection path rules, fills in the
 calling app's id, fetches the document through that connection, and draws the
 window itself.
 
+`tabs.publish(tabs, { active, status, action, onSelect, onAction })` hands the
+app's own tabs to the bar of its window. A tab is `{ id, label, icon? }`; `icon`
+is a name from the host's set, and one the host does not have is left out.
+`active` is the id of the tab showing, `status` a few words beside them, and
+`action` one button, `{ id, label, icon?, disabled? }`. The host draws all of it
+and calls `onSelect(id)` or `onAction(id)` when one is pressed; the app shows
+that screen and publishes the new `active`. Publishing replaces what was there.
+It resolves to `{ shown }`. Keep your own tabs on screen until `shown` is true:
+a host that has no bar for them says false, and an older one refuses.
+
+```js
+function publishTabs() {
+  return Vela.tabs
+    ?.publish(
+      [
+        { id: 'today', label: 'Today', icon: 'sun-horizon' },
+        { id: 'week', label: 'Week', icon: 'kanban' },
+      ],
+      { active: current, onSelect: (id) => show(id) },
+    )
+    .then(({ shown }) => (ownTabs.hidden = shown), () => (ownTabs.hidden = false));
+}
+```
+
 Protocol 1 uses a `vela:ready`/`vela:init` handshake, source-window and origin
 checks, a fresh nonce per view, request IDs, an operation allowlist, and timeouts.
 The host requires the frame's origin to be `null` (an opaque sandbox origin).
