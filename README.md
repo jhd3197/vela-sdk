@@ -34,6 +34,42 @@ handler; `setUnsavedChanges` informs host navigation. Close/return only close th
 view. The host can discard and leave if saving times out. Browser refresh/close
 uses the browser's native unsaved-work warning.
 
+`navigation.openLink(url)` opens an https link in a new browser tab. The app's
+frame cannot open windows itself, so the host does it, and only for links on
+the site of the app's `http` connection: a connection to `api.github.com`
+allows `github.com` and its subdomains. Anything else is refused with 403.
+
+`surfaces.open({ source, title? })` opens a desktop window that draws a surface
+document — plain JSON, never markup. It requires the `surfaces` capability.
+`source` is a connection-relative path such as `/api/v1/server-gui/srv-1`; the
+host validates it against the app's `http` connection path rules, fills in the
+calling app's id, fetches the document through that connection, and draws the
+window itself.
+
+`tabs.publish(tabs, { active, status, action, onSelect, onAction })` hands the
+app's own tabs to the bar of its window. A tab is `{ id, label, icon? }`; `icon`
+is a name from the host's set, and one the host does not have is left out.
+`active` is the id of the tab showing, `status` a few words beside them, and
+`action` one button, `{ id, label, icon?, disabled? }`. The host draws all of it
+and calls `onSelect(id)` or `onAction(id)` when one is pressed; the app shows
+that screen and publishes the new `active`. Publishing replaces what was there.
+It resolves to `{ shown }`. Keep your own tabs on screen until `shown` is true:
+a host that has no bar for them says false, and an older one refuses.
+
+```js
+function publishTabs() {
+  return Vela.tabs
+    ?.publish(
+      [
+        { id: 'today', label: 'Today', icon: 'sun-horizon' },
+        { id: 'week', label: 'Week', icon: 'kanban' },
+      ],
+      { active: current, onSelect: (id) => show(id) },
+    )
+    .then(({ shown }) => (ownTabs.hidden = shown), () => (ownTabs.hidden = false));
+}
+```
+
 Protocol 1 uses a `vela:ready`/`vela:init` handshake, source-window and origin
 checks, a fresh nonce per view, request IDs, an operation allowlist, and timeouts.
 The host requires the frame's origin to be `null` (an opaque sandbox origin).
@@ -180,3 +216,16 @@ Vela is free and open source. If it saves you time, you can help keep it going:
 ## License
 
 [MIT](LICENSE). Created and maintained by [Juan Denis](https://github.com/jhd3197).
+
+## Discover services and preview text
+
+After connecting, call `const { version, services } = await Vela.system.info()`.
+For example, check both `services['surfaces.open']?.granted` and
+`services['surfaces.open']?.available` before offering an action. The host
+still checks the request. Version 0 means the host supplies no descriptor.
+On a server with an older SDK, use `Vela.context.capabilities` as a hint.
+
+Pass a file from a user-operated file input to `await Vela.files.readText(file)`.
+An absent selection returns null. Invalid UTF-8, NUL bytes and files over
+100000 bytes are refused. Preview the returned string as text before saving.
+This helper reads locally and sends nothing to the host.
